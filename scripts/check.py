@@ -66,6 +66,13 @@ class SiteTests(unittest.TestCase):
             self.assertLess(path.stat().st_size, 700_000)
         self.assertNotIn('Здесь будет<br>ваша оранжерея', HTML)
 
+    def test_organizer_story_and_meeting_place(self):
+        for text in ('По первому образованию я биолог', 'природу и движение в удовольствие', 'душевными и согревающими', 'Оранжерейный комплекс ботанического сада УрО РАН', 'Екатеринбург, ул. 8 Марта, 202а', 'Вход, маршрут и место сбора уточняются'):
+            self.assertIn(text, HTML, msg=f'Отсутствует: {text}')
+        self.assertNotIn('[Несколько личных слов', HTML)
+        self.assertNotIn('[Название ботанического сада]', HTML)
+        self.assertNotIn('[Город, улица, номер дома]', HTML)
+
     def test_javascript_syntax(self):
         scripts = re.findall(r'<script>(.*?)</script>', HTML, re.S)
         self.assertTrue(scripts)
