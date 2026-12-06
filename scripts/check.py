@@ -50,6 +50,22 @@ class SiteTests(unittest.TestCase):
         self.assertIn('Платежи не принимаются', HTML)
         self.assertNotRegex(HTML, r'\bfetch\(|XMLHttpRequest|localStorage|sessionStorage')
 
+    def test_confirmed_training_information(self):
+        for text in ('55 минут', 'Для любого уровня подготовки', '7 человек', '2\u00a0000 ₽', 'Сотова Ирина', 'Опыт с 2010 года', 'Сертифицированный тренер Polestar Pilates'):
+            self.assertIn(text, HTML)
+        for text in ('[Укажите длительность занятия]', '[Укажите необходимый уровень подготовки]', '[Укажите количество участников]', '[Сумма и валюта]', '[Имя преподавателя]'):
+            self.assertNotIn(text, HTML)
+
+    def test_supplied_greenhouse_photos(self):
+        images = [attrs for tag, attrs in self.elements if tag == 'img']
+        self.assertEqual(len(images), 4)
+        for attrs in images:
+            self.assertTrue(attrs.get('alt'))
+            path = ROOT / attrs['src']
+            self.assertTrue(path.is_file(), str(path))
+            self.assertLess(path.stat().st_size, 700_000)
+        self.assertNotIn('Здесь будет<br>ваша оранжерея', HTML)
+
     def test_javascript_syntax(self):
         scripts = re.findall(r'<script>(.*?)</script>', HTML, re.S)
         self.assertTrue(scripts)
