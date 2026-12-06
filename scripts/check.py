@@ -57,7 +57,7 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn(text, HTML)
 
     def test_supplied_greenhouse_photos(self):
-        images = [attrs for tag, attrs in self.elements if tag == 'img']
+        images = [attrs for tag, attrs in self.elements if tag == 'img' and attrs.get('src', '').startswith('assets/greenhouse-')]
         self.assertEqual(len(images), 4)
         for attrs in images:
             self.assertTrue(attrs.get('alt'))
@@ -72,6 +72,18 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn('[Несколько личных слов', HTML)
         self.assertNotIn('[Название ботанического сада]', HTML)
         self.assertNotIn('[Город, улица, номер дома]', HTML)
+
+    def test_instructor_photos(self):
+        images = [attrs for tag, attrs in self.elements if tag == 'img' and attrs.get('src', '').startswith('assets/irina-')]
+        self.assertEqual({attrs['src'] for attrs in images}, {'assets/irina-main.webp', 'assets/irina-portrait.webp', 'assets/irina-practice.webp'})
+        self.assertIn('class="host-photo instructor-photo"', HTML)
+        self.assertNotIn('Место для фотографии преподавателя', HTML)
+        self.assertIn('Фото из студии, не с занятий в оранжерее.', HTML)
+        for attrs in images:
+            self.assertTrue(attrs.get('alt'))
+            path = ROOT / attrs['src']
+            self.assertTrue(path.is_file(), str(path))
+            self.assertLess(path.stat().st_size, 700_000)
 
     def test_javascript_syntax(self):
         scripts = re.findall(r'<script>(.*?)</script>', HTML, re.S)
