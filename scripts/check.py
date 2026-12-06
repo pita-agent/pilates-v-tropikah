@@ -75,10 +75,13 @@ class SiteTests(unittest.TestCase):
 
     def test_instructor_photos(self):
         images = [attrs for tag, attrs in self.elements if tag == 'img' and attrs.get('src', '').startswith('assets/irina-')]
-        self.assertEqual({attrs['src'] for attrs in images}, {'assets/irina-main.webp', 'assets/irina-portrait.webp', 'assets/irina-practice.webp'})
+        self.assertEqual([attrs['src'] for attrs in images], ['assets/irina-main.webp'])
         self.assertIn('class="host-photo instructor-photo"', HTML)
         self.assertNotIn('Место для фотографии преподавателя', HTML)
-        self.assertIn('Фото из студии, не с занятий в оранжерее.', HTML)
+        self.assertNotIn('host-gallery', HTML)
+        for removed in ('irina-portrait.webp', 'irina-practice.webp'):
+            self.assertNotIn(removed, HTML)
+            self.assertFalse((ROOT / 'assets' / removed).exists())
         for attrs in images:
             self.assertTrue(attrs.get('alt'))
             path = ROOT / attrs['src']
